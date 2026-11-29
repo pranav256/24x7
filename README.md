@@ -59,3 +59,7 @@ The Romanesque-based editorial system uses locally bundled Newsreader, Inter and
 Vercel builds main with npm run build and serves dist/ with an SPA rewrite. No environment variables are required. The canonical reader is https://24x7.vercel.app.
 
 Article text and photography belong to the original publishers. Publisher access restrictions may apply.
+
+## Author
+
+Built by **Pranav PK** (`@pranav256`) — [Portfolio](https://pranav256.vercel.app) · [GitHub](https://github.com/pranav256)
