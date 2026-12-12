@@ -24,7 +24,7 @@ test('scrolling appends unique stories, reaches the end, and resets for a new co
   const firstTitle = await stories.first().getByRole('heading').innerText();
   await stories.first().getByRole('button', { name: /^Save story:/ }).click();
   for (const count of [24, 36, 48, 60, 65]) {
-    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.locator('.edition-end').scrollIntoViewIfNeeded();
     await expect(stories).toHaveCount(count);
   }
   const urls = await stories.locator('h3 a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
@@ -33,7 +33,7 @@ test('scrolling appends unique stories, reaches the end, and resets for a new co
   await expect(stories.first().getByRole('button', { name: /^Remove saved story:/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('You’re up to date with this edition.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Load more stories' })).toHaveCount(0);
-  await page.getByRole('group', { name: 'Country', exact: true }).getByRole('button', { name: 'United States' }).click();
+  await page.getByRole('group', { name: 'Country' }).getByRole('button', { name: 'United States' }).click();
   await expect(stories).toHaveCount(5);
   await expect(page.getByRole('region', { name: 'Stories', exact: true }).getByRole('status')).toHaveText('Showing 5 of 5 stories');
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);

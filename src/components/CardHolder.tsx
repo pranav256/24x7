@@ -4,7 +4,7 @@ import Spinner from './Spinner';
 import { Button } from '@/components/ui/button';
 import { type Article } from '@/lib/feed';
 import { type SavedArticle } from '@/lib/library';
-import { cn } from '@/lib/utils';
+import { clsx as cn } from 'clsx';
 
 type Props = {
   articles: Article[];
@@ -53,6 +53,7 @@ export default function CardHolder(props: Props) {
   );
   return (
     <section ref={section} aria-label="Stories" aria-busy={props.loading}>
+      <h2 className="sr-only">Headlines in this edition</h2>
       {props.error && (
         <div className="reader-notice" role="alert">
           <p>

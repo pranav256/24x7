@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('lead photos keep their frame while loading and preserve the full image', async ({ page }, testInfo) => {
+test('lead photos keep their frame while loading and use theme-appropriate crops', async ({ page }, testInfo) => {
   let releaseImage!: () => void;
   const pendingImage = new Promise<void>((resolve) => { releaseImage = resolve; });
   await page.route('**/demo/garden.jpg', async (route) => {
@@ -9,6 +9,10 @@ test('lead photos keep their frame while loading and preserve the full image', a
   });
   await page.goto('/demo', { waitUntil: 'domcontentloaded' });
   const frame = page.locator('.story-featured .story-image-link');
+  const themeColors = () =>
+    page.locator('meta[name="theme-color"]').evaluateAll((metas) =>
+      metas.map((meta) => meta.getAttribute('content')),
+    );
   try {
     await expect(frame).toHaveAttribute('data-image-state', 'loading');
     await page.evaluate(() => document.fonts.ready);
@@ -21,8 +25,22 @@ test('lead photos keep their frame while loading and preserve the full image', a
     expect(after!.width).toBeCloseTo(before!.width, 0);
     expect(after!.height).toBeCloseTo(before!.height, 0);
     await expect(frame.locator('img')).toHaveCSS('object-fit', 'contain');
+    await expect(page.locator('body')).toHaveCSS('background-image', /beige-paper-crumpled(?:-mobile)?\.webp/);
     await expect(frame.locator('.story-image-loading')).toHaveCount(0);
-    await page.screenshot({ path: testInfo.outputPath('loaded-image.png'), fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath('loaded-image-light.png'), fullPage: true });
+    await expect(frame.locator('img')).toHaveCSS('object-fit', 'contain');
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(frame.locator('img')).toHaveCSS('object-fit', 'cover');
+    await expect(page.locator('body')).toHaveCSS('background-image', /newsprint-dark\.webp/);
+    await expect(page.locator('body')).toHaveCSS('background-blend-mode', 'overlay');
+    await expect(page.locator('body')).toHaveCSS('color', 'rgb(245, 241, 232)');
+    await expect(page.locator('.story-byline > span').first()).toHaveCSS('color', 'rgb(245, 241, 232)');
+    await expect.poll(themeColors).toEqual(['#101a2b', '#101a2b']);
+    await page.screenshot({ path: testInfo.outputPath('loaded-image-dark.png'), fullPage: true });
+    await page.getByRole('button', { name: 'Switch to light mode' }).click();
+    await expect(frame.locator('img')).toHaveCSS('object-fit', 'contain');
+    await expect(page.locator('body')).toHaveCSS('background-image', /beige-paper-crumpled(?:-mobile)?\.webp/);
+    await expect.poll(themeColors).toEqual(['#f6f3ec', '#f6f3ec']);
   } finally {
     releaseImage();
   }

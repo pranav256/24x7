@@ -3,8 +3,8 @@
   "short_name": "24×7",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f4ee",
-  "theme_color": "#f7f4ee",
+  "background_color": "#d8d8d8",
+  "theme_color": "#d8d8d8",
   "icons": [
     {
       "src": "/icon.svg",

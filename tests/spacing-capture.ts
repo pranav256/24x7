@@ -9,6 +9,9 @@ export function captureSpacingSnapshot() {
     return false
   }, 'hiddenByAncestor')
   const visible = candidates.filter((element) => {
+    if (element.classList.contains('sr-only')) return false
+    const closed = element.closest('details:not([open])')
+    if (closed && !element.closest('summary')) return false
     const style = getComputedStyle(element)
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0 || hiddenByAncestor(element)) return false
     const rect = element.getBoundingClientRect()
@@ -87,6 +90,7 @@ export function captureSpacingSnapshot() {
         borderRadius: { topLeft: cornerRadius(style.borderTopLeftRadius, rect), topRight: cornerRadius(style.borderTopRightRadius, rect), bottomRight: cornerRadius(style.borderBottomRightRadius, rect), bottomLeft: cornerRadius(style.borderBottomLeftRadius, rect) },
         backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage, boxShadow: style.boxShadow },
       lineCount: lineBoxes(element), clientWidth: html.clientWidth, clientHeight: html.clientHeight, scrollWidth: html.scrollWidth, scrollHeight: html.scrollHeight,
+      inertCrop: Number.parseInt(style.webkitLineClamp) > 0 && style.overflowY === 'hidden' ? { width: html.clientWidth, height: html.clientHeight } : undefined,
     }
   })
   return { name: `viewport-${innerWidth}`, viewport: { width: innerWidth, height: innerHeight, devicePixelRatio }, elements }

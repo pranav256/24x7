@@ -42,19 +42,24 @@ test('editorial layout, fonts and dialog controls fit the supported viewports', 
     );
     await page.screenshot({ path: testInfo.outputPath(`headlines-${width}.png`), fullPage: true });
     states.push(await page.evaluate(captureSpacingSnapshot));
-    await page.getByRole('button', { name: 'Filters', exact: true }).click();
-    await page.getByRole('dialog').getByLabel('Search stories').focus();
+    await page.getByRole('button', { name: 'About this edition', exact: true }).click();
     const open = await page.evaluate(captureSpacingSnapshot);
-    open.name = `filters-focus-${width}`;
+    open.name = `edition-details-${width}`;
     states.push(open);
-    await page.screenshot({ path: testInfo.outputPath(`filters-${width}.png`) });
-    await page.getByLabel('Appearance').selectOption('dark');
-    await page.getByRole('button', { name: 'Show stories' }).click();
+    await page.screenshot({ path: testInfo.outputPath(`details-${width}.png`) });
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
     await page.screenshot({ path: testInfo.outputPath(`headlines-dark-${width}.png`), animations: 'disabled' });
     const dark = await page.evaluate(captureSpacingSnapshot);
     dark.name = `dark-${width}`;
     states.push(dark);
   }
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
   await testInfo.attach('spacing-states', {
     body: JSON.stringify(states),
     contentType: 'application/json',

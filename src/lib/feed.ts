@@ -5,9 +5,10 @@ export const countries = {
   ca: 'Canada',
   au: 'Australia',
 } as const
-export const categories = ['general', 'business', 'technology', 'science', 'health', 'sports', 'entertainment'] as const
+export const categories = ['all', 'general', 'business', 'technology', 'science', 'health', 'sports', 'entertainment'] as const
 export type Country = keyof typeof countries
 export type Category = (typeof categories)[number]
+export const categoryLabel = (category: string) => category === 'all' ? 'Top stories' : category.charAt(0).toUpperCase() + category.slice(1)
 export type Article = {
   id: string
   title: string
@@ -39,6 +40,7 @@ const excludedTopics =
 function plainText(value: unknown, limit = 4000): string | null {
   const content = text(value, limit)
   if (!content) return null
+  if (!/[<&]/.test(content)) return content
   return new DOMParser().parseFromString(content, 'text/html').body.textContent?.trim() || null
 }
 

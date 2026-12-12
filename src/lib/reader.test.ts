@@ -43,6 +43,10 @@ describe('feed contracts', () => {
     expect(() => parseFeed({ status: 'error', articles: [] })).toThrow()
     expect(parseFeed({ articles: [{ title: 'No URL' }] }).articles).toEqual([])
   })
+  it('preserves plain text, Unicode and decoded publisher markup', () => {
+    expect(parseArticle({ ...raw, title: 'Café &amp; coast: <b>a report</b>' })?.title).toBe('Café & coast: a report')
+    expect(parseArticle({ ...raw, title: 'Transport — a wider perspective' })?.title).toBe('Transport — a wider perspective')
+  })
   it('treats search punctuation literally and does not mutate the source list', () => {
     const list = [article, { ...article, id: 'other', title: 'Another story', source: { id: null, name: 'Other News' } }]
     expect(filterArticles(list, '[', '', 'newest')).toEqual([article])
@@ -66,7 +70,7 @@ describe('feed contracts', () => {
 })
 describe('local reading data', () => {
   it('recovers from corrupt and unsupported preferences', () => {
-    expect(preferences('{')).toEqual({ country: 'in', category: 'general', theme: 'light' })
+    expect(preferences('{')).toEqual({ country: 'in', category: 'all', theme: 'light' })
     expect(preferences(JSON.stringify({ country: 'zz', category: 'invalid', theme: 'dark' }))).toEqual({ country: 'in', category: categories[0], theme: 'dark' })
   })
   it('round-trips an export and keeps existing read state on duplicate imports', () => {

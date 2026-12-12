@@ -184,8 +184,8 @@ export default function ReadingQueue(props: Props) {
             <Button disabled={!props.saved.length} onClick={exportData}>
               Export saved stories
             </Button>
-            <Button variant="outline" disabled={busy} onClick={() => input.current?.click()}>
-              {busy ? 'Importing…' : 'Import saved stories'}
+            <Button variant="outline" disabled={busy} aria-busy={busy} onClick={() => input.current?.click()}>
+              Import saved stories
             </Button>
           </div>
           <Input

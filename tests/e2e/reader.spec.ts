@@ -59,11 +59,83 @@ test('invalid import is visible and leaves the saved queue intact', async ({ pag
   await expect(page.getByRole('status')).toContainText('Choose a valid saved-stories export.');
 });
 
-test('demo filters are keyboard reachable on a narrow viewport', async ({ page }) => {
+test('country and section chips preserve selection, history, and keyboard access', async ({ page }) => {
   await page.goto('/demo');
-  await page.getByRole('button', { name: 'Filters' }).focus();
-  await expect(page.getByRole('button', { name: 'Filters' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toHaveCount(0);
+  await expect(page.locator('.publication-strip, .section-navigation')).toHaveCount(0);
+  const countries = page.getByRole('group', { name: 'Country' });
+  const sections = page.getByRole('group', { name: 'News section' });
+  const masthead = page.locator('.site-header');
+  await expect(masthead.getByRole('link', { name: '24×7 home' })).toBeVisible();
+  await expect(masthead.locator('.brand-symbol')).toHaveAttribute('src', '/icon.svg');
+  await expect(masthead.getByText('Country', { exact: true })).toBeVisible();
+  await expect(masthead.getByText('Section', { exact: true })).toBeVisible();
+  await expect(countries.getByRole('button')).toHaveCount(5);
+  await expect(sections.getByRole('button')).toHaveCount(8);
+  const unselectedSection = sections.getByRole('button', { name: 'Business' });
+  const chipStyle = await unselectedSection.evaluate((button) => {
+    const style = getComputedStyle(button);
+    return {
+      borderRadius: style.borderRadius,
+      backgroundColor: style.backgroundColor,
+      transitionDuration: style.transitionDuration,
+    };
+  });
+  expect(chipStyle.borderRadius).toBe('3px');
+  expect(chipStyle.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(chipStyle.transitionDuration).toContain('0.26s');
+  await expect(page.locator('.edition-dateline')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.edition-tools')).toHaveCSS('border-bottom-width', '0px');
+  await expect(page.locator('.cover-grid')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.more-heading')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.reading-footer')).toHaveCSS('border-top-width', '0px');
+  expect(await countries.evaluate((element) => element.closest('.site-header') !== null)).toBe(true);
+  expect(await sections.evaluate((element) => element.closest('.site-header') !== null)).toBe(true);
+  if ((page.viewportSize()?.width ?? 0) <= 720) {
+    for (const group of [countries, sections]) {
+      expect(await group.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return element.scrollWidth <= element.clientWidth && [...element.querySelectorAll('button')].every((button) => {
+          const rect = button.getBoundingClientRect();
+          return rect.left >= box.left && rect.right <= box.right && rect.top >= box.top && rect.bottom <= box.bottom;
+        });
+      })).toBe(true);
+    }
+  }
+  await expect(page.locator('.publisher-count')).toHaveCount(0);
+  await expect(page.getByText('Independent perspectives', { exact: false })).toHaveCount(0);
+  await expect(page.locator('.edition-dateline > span')).toHaveCount(0);
+  await countries.getByRole('button', { name: 'United States' }).click();
+  await sections.getByRole('button', { name: 'Business' }).click();
+  await expect(page).toHaveURL(/country=us&category=business/);
+  await page.goBack();
+  await expect(sections.getByRole('button', { name: 'Top stories' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(countries.getByRole('button', { name: 'United States' })).toHaveAttribute('aria-pressed', 'true');
+  await countries.getByRole('button', { name: 'India' }).focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(countries.getByRole('button', { name: 'United Kingdom' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toContainText('Reader filters');
-  await expect(page.getByRole('dialog').getByLabel('Search stories')).toBeVisible();
+  await expect(page).toHaveURL(/country=gb/);
+  await sections.getByRole('button', { name: 'Top stories' }).click();
+  await page.getByRole('button', { name: 'Saved reading', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to headlines', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Top stories' })).toBeVisible();
+});
+
+test('editorial motion animates the reader and respects reduced motion', async ({ page }) => {
+  await page.goto('/demo');
+  await expect(page.locator('.brand-symbol')).toHaveCSS('animation-name', 'mark-unfold');
+  await expect(page.locator('.story-featured .story-image-link')).toHaveCSS('animation-name', 'photo-arrive');
+  await expect(page.locator('.story-grid .story').first()).toHaveCSS('animation-name', 'story-arrive');
+  await expect(page.locator('.story-grid .story').nth(1)).toHaveCSS('animation-delay', '0.7s');
+
+  await page.getByRole('button', { name: 'About this edition', exact: true }).click();
+  await expect(page.locator('.reader-dialog')).toHaveCSS('animation-name', 'dialog-arrive');
+  await expect(page.locator('.reader-dialog-overlay')).toHaveCSS('animation-name', 'overlay-arrive');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.reader-dialog')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.reader-dialog-overlay')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.edition-control-group button').first()).toHaveCSS('transition-duration', '0s');
 });

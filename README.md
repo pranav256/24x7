@@ -25,8 +25,8 @@ For browser checks against the production build, set READER_TEST_SERVER to previ
 
 ## Reading
 
-- Select India, the United States, the United Kingdom, Canada or Australia, and one of seven sections.
-- Search headlines and publishers, filter by source, and choose chronological order.
+- Select India, the United States, the United Kingdom, Canada or Australia. Top stories combines the seven individual sections, which remain available separately.
+- Choose a country and news section from filled, keyboard-accessible controls; search headlines and publishers. Existing source/order links remain readable and can be cleared.
 - Scroll to reveal the next 12 stories automatically, up to the API’s 500-story edition. A load button also supports keyboard use and browsers without scroll observation.
 - Read the supplied summaries and open complete reports at their publishers.
 - Save up to 300 stories, track read/unread state, and export or import a reading-list backup of up to 2 MB.
@@ -46,13 +46,13 @@ The separate /demo route uses explicitly labeled local fixtures and makes no req
 
 - src/App.tsx: app shell, URL state and reading actions.
 - src/components: headline layouts, previews, saved reading and edition controls.
-- src/components/ui: composed design primitives, including Sidebar and Table.
+- src/components/ui: composed design primitives, including Dialog and Table.
 - src/components/icons: the selected Iconoir SVG family.
 - src/lib: feed validation, local storage, demo fixtures and navigation.
 - src/hooks/useFeed.ts: feed lifecycle and recovery.
 - tests/e2e: isolated browser checks and rendered spacing evidence.
 
-The Romanesque-based editorial system uses locally bundled Newsreader, Inter and JetBrains Mono fonts. See DESIGN.md for its layout and interaction rules.
+The publication layout uses locally bundled Newsreader, Inter and JetBrains Mono fonts. Brief masthead motion, staggered story entrances, image feedback and dialog transitions respect reduced-motion preferences. Saved reading and dialog controls load when opened. See DESIGN.md for its layout and interaction rules.
 
 ## Deployment
 

@@ -1,0 +1,21 @@
+Paper background: newsprint.webp
+Dark-mode version: newsprint-dark.webp, derived from this same photograph with contrast increased 5× to reveal its creases over midnight blue.
+Adapted from "Vintage Paper Texture" by James Puckett.
+Original: https://www.flickr.com/photos/28813954@N02/9789792113/
+Source copy: https://commons.wikimedia.org/wiki/File:Vintage_Paper_Texture_(9789792113).jpg
+License: Creative Commons Attribution 2.0 Generic (CC BY 2.0).
+https://creativecommons.org/licenses/by/2.0/
+Changes: converted to neutral grayscale, adjusted levels, resized, mirrored into a seamless tile and encoded as WebP. The social image og.png incorporates this adapted texture.
+No endorsement by the original author is implied.
+
+Light paper backgrounds: beige-paper-crumpled.webp and beige-paper-crumpled-mobile.webp
+Base: Beige Paper, Subtle Patterns contributors / Atle Mo.
+Source: https://github.com/atlemo/SubtlePatterns/blob/master/beige_paper.png
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+Creases: "Free crumpled paper texture for layers" by Pink Sherbet Photography.
+Source: https://commons.wikimedia.org/wiki/File:Free_crumpled_paper_texture_for_layers_(2978651767).jpg
+License: Creative Commons Attribution 2.0 Generic (CC BY 2.0).
+https://creativecommons.org/licenses/by/2.0/
+Changes: resized, neutralized, blended with Beige Paper, darkened 6%, bounded levels for ink contrast, mirrored edges and WebP encoding. Light mode uses the complete crease treatment (100%).
+Combined light-paper derivatives are licensed under CC BY-SA 3.0. Dark-mode paper is a contrast-adjusted derivative of the James Puckett photograph and remains under CC BY 2.0.

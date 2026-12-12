@@ -1,34 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Navbar from './components/Navbar';
-import EditionControls from './components/EditionControls';
 import CardHolder from './components/CardHolder';
-import ReadingQueue from './components/ReadingQueue';
-import ArticleDialog from './components/ArticleDialog';
-import FeedDetails from './components/FeedDetails';
 import { shortDate } from './components/CardItem';
 import { Button } from '@/components/ui/button';
-import {
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarItem,
-} from '@/components/ui/sidebar';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
-import { BookmarkIcon, CancelIcon, InfoCircleIcon, SearchIcon } from '@/components/icons';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { CancelIcon, SearchIcon } from '@/components/icons';
 import { useFeed } from '@/hooks/useFeed';
-import { categories, countries, filterArticles, type Article } from '@/lib/feed';
+import { categoryLabel, filterArticles, type Article } from '@/lib/feed';
 import {
   MAX_SAVED,
   mergeLibrary,
@@ -42,13 +20,13 @@ import {
 import { readerLocation, readerSearch, type ReaderLocation } from '@/lib/navigation';
 
 const demo = window.location.pathname === '/demo';
+const ReadingQueue = lazy(() => import('./components/ReadingQueue'));
+const ArticleDialog = lazy(() => import('./components/ArticleDialog'));
+const FeedDetails = lazy(() => import('./components/FeedDetails'));
 const keys = {
   library: storageKeys.library + (demo ? ':demo' : ''),
   preferences: storageKeys.preferences + (demo ? ':demo' : ''),
 };
-const categoryLabel = (category: string) =>
-  category === 'general' ? 'Top stories' : category.charAt(0).toUpperCase() + category.slice(1);
-
 export default function App() {
   const [prefs] = useState(() => preferences(readStorage(keys.preferences)));
   const [location, setLocation] = useState(() => readerLocation(window.location.search, prefs));
@@ -56,8 +34,6 @@ export default function App() {
   const [theme, setTheme] = useState(prefs.theme);
   const [saved, setSaved] = useState(() => parseLibrary(readStorage(keys.library)));
   const [notice, setNotice] = useState('');
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const filterTrigger = useRef<HTMLButtonElement>(null);
   const feed = useFeed(location.country, location.category, demo);
   const navigate = (changes: Partial<ReaderLocation>, replace = false) => {
     const next = { ...locationRef.current, ...changes };
@@ -91,9 +67,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#1b1e1b' : '#f7f4ee');
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', theme === 'dark' ? '#101a2b' : '#f6f3ec');
+    });
     if (
       !writeStorage(keys.preferences, {
         country: location.country,
@@ -122,22 +98,11 @@ export default function App() {
   };
   const markRead = (id: string, read: boolean) =>
     updateSaved(saved.map((item) => (item.article.id === id ? { ...item, read } : item)));
-  const articles = filterArticles(
-    feed.feed?.articles || [],
-    location.query,
-    location.source,
-    location.order,
-  );
+  const articles = useMemo(() => filterArticles(feed.feed?.articles || [], location.query, location.source, location.order),
+    [feed.feed, location.query, location.source, location.order]);
   const selected = [...(feed.feed?.articles || []), ...saved.map((item) => item.article)].find(
     (article) => article.id === location.article,
   );
-  const sources = [
-    ...new Set((feed.feed?.articles || []).map((article) => article.source.name)),
-  ].sort();
-  const filterCount = [location.source, location.order !== 'newest' ? location.order : ''].filter(
-    Boolean,
-  ).length;
-  const unread = saved.filter((item) => !item.read).length;
   const view = (value: ReaderLocation['view']) => {
     navigate({ view: value, query: '', source: '', article: '' });
     window.scrollTo({ top: 0 });
@@ -145,63 +110,23 @@ export default function App() {
   const changeCategory = (category: ReaderLocation['category']) =>
     navigate({ category, view: 'headlines', source: '', query: '', article: '' });
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <a className="skip-link" href="#main">
         Skip to stories
       </a>
       <Navbar
         savedCount={saved.length}
         view={location.view}
+        country={location.country}
+        category={location.category}
         theme={theme}
+        onCountry={(country) => navigate({ country, source: '', query: '', article: '' })}
+        onCategory={changeCategory}
         onTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
         onView={view}
         onDetails={() => navigate({ details: true })}
       />
       <div className="app-layout">
-        <Sidebar className="edition-sidebar" role="complementary" aria-label="Edition navigation">
-          <SidebarHeader className="rail-heading">
-            <span className="rail-mark">The open edition</span>
-          </SidebarHeader>
-          <SidebarContent className="rail-content">
-            <SidebarGroup>
-              <SidebarGroupLabel className="rail-label">Sections</SidebarGroupLabel>
-              {categories.map((category, index) => (
-                <SidebarItem
-                  key={category}
-                  icon={<span className="section-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>}
-                  label={categoryLabel(category)}
-                  active={location.view === 'headlines' && location.category === category}
-                  aria-current={
-                    location.view === 'headlines' && location.category === category
-                      ? 'page'
-                      : undefined
-                  }
-                  onClick={() => changeCategory(category)}
-                />
-              ))}
-            </SidebarGroup>
-            <SidebarGroup className="rail-library">
-              <SidebarGroupLabel className="rail-label">Your reading</SidebarGroupLabel>
-              <SidebarItem
-                icon={<BookmarkIcon aria-hidden="true" />}
-                label={'Saved stories (' + saved.length + ')'}
-                active={location.view === 'saved'}
-                onClick={() => view('saved')}
-              />
-              <p>{unread} unread · Stored in this browser</p>
-            </SidebarGroup>
-          </SidebarContent>
-          <SidebarFooter className="rail-footer">
-            <p>
-              Original reporting.
-              <br />A wider perspective.
-            </p>
-            <Button variant="ghost" onClick={() => navigate({ details: true })}>
-              <InfoCircleIcon aria-hidden="true" />
-              About this edition
-            </Button>
-          </SidebarFooter>
-        </Sidebar>
         <main id="main" className="reader-main" tabIndex={-1}>
           <div className="edition-dateline">
             <time dateTime={new Date().toISOString().slice(0, 10)}>
@@ -212,7 +137,6 @@ export default function App() {
                 year: 'numeric',
               })}
             </time>
-            <span>{countries[location.country]} edition · Five countries, seven sections</span>
           </div>
           {location.view === 'saved' && (
             <header className="reader-header">
@@ -241,32 +165,18 @@ export default function App() {
           {location.view === 'headlines' ? (
             <>
               <div className="edition-tools">
-                <EditionControls
-                  country={location.country}
-                  category={location.category}
-                  onCountry={(country) => navigate({ country, source: '', query: '', article: '' })}
-                  onCategory={changeCategory}
-                />
                 <div className="search-controls">
                   <label className="reader-search">
                     <SearchIcon aria-hidden="true" />
                     <Input
                       type="search"
                       aria-label="Search stories"
-                      placeholder="Find a headline or source"
+                      placeholder="Search stories"
                       value={location.query}
                       maxLength={200}
                       onChange={(event) => navigate({ query: event.target.value }, true)}
                     />
                   </label>
-                  <Button
-                    ref={filterTrigger}
-                    variant="outline"
-                    aria-label="Filters"
-                    onClick={() => setFiltersOpen(true)}
-                  >
-                    Filters{filterCount > 0 && <span className="filter-count">{filterCount}</span>}
-                  </Button>
                 </div>
               </div>
               <div className="reader-toolbar">
@@ -276,11 +186,6 @@ export default function App() {
                     {feed.loading && !feed.feed ? 'Loading edition…' : articles.length + ' stories'}
                   </span>
                 </div>
-                {sources.length > 0 && (
-                  <span className="publisher-count">
-                    {sources.length} {sources.length === 1 ? 'publisher' : 'publishers'}
-                  </span>
-                )}
               </div>
               {(location.query || location.source || location.order === 'oldest') && (
                 <div className="reader-active-filters">
@@ -338,7 +243,7 @@ export default function App() {
               </div>
             </>
           ) : (
-            <ReadingQueue
+            <Suspense fallback={<p role="status">Opening saved reading…</p>}><ReadingQueue
               saved={saved}
               query={location.query}
               read={location.read}
@@ -348,7 +253,7 @@ export default function App() {
               onRemove={(id) => updateSaved(saved.filter((item) => item.article.id !== id))}
               onImport={(incoming) => updateSaved(mergeLibrary(saved, incoming))}
               onDiscover={() => view('headlines')}
-            />
+            /></Suspense>
           )}
           <footer className="reading-footer">
             <a href="https://news-api-live.vercel.app" target="_blank" rel="noopener noreferrer">
@@ -365,67 +270,8 @@ export default function App() {
           </footer>
         </main>
       </div>
-      <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <DialogContent
-          className="reader-dialog"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            filterTrigger.current?.focus();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>Reader filters</DialogTitle>
-            <DialogDescription>Choose a publisher and reading order.</DialogDescription>
-          </DialogHeader>
-          <div className="reader-fields">
-            <label>
-              Search stories
-              <Input
-                type="search"
-                value={location.query}
-                maxLength={200}
-                onChange={(event) => navigate({ query: event.target.value }, true)}
-              />
-            </label>
-            <label>
-              Source
-              <NativeSelect
-                value={location.source}
-                onChange={(event) => navigate({ source: event.target.value })}
-              >
-                <option value="">All sources</option>
-                {sources.map((source) => (
-                  <option key={source}>{source}</option>
-                ))}
-              </NativeSelect>
-            </label>
-            <label>
-              Order
-              <NativeSelect
-                value={location.order}
-                onChange={(event) =>
-                  navigate({ order: event.target.value as ReaderLocation['order'] })
-                }
-              >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-              </NativeSelect>
-            </label>
-            <label>
-              Appearance
-              <NativeSelect
-                value={theme}
-                onChange={(event) => setTheme(event.target.value as 'light' | 'dark')}
-              >
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </NativeSelect>
-            </label>
-          </div>
-          <Button onClick={() => setFiltersOpen(false)}>Show stories</Button>
-        </DialogContent>
-      </Dialog>
-      <ArticleDialog
+      <Suspense fallback={<p className="dialog-loading" role="status">Opening reader controls…</p>}>
+      {!!location.article && <ArticleDialog
         article={selected}
         requested={!!location.article}
         loading={feed.loading}
@@ -436,15 +282,16 @@ export default function App() {
         saved={selected ? saved.find((item) => item.article.id === selected.id) : undefined}
         onSave={toggleSave}
         onRead={markRead}
-      />
-      <FeedDetails
+      />}
+      {location.details && <FeedDetails
         open={location.details}
         onClose={() => navigate({ details: false })}
         feed={feed.feed}
         country={location.country}
         category={location.category}
         onRefresh={feed.retry}
-      />
-    </MotionConfig>
+      />}
+      </Suspense>
+    </>
   );
 }

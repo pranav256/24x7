@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookmarkIcon } from '@/components/icons';
-import { cn } from '@/lib/utils';
+import { clsx as cn } from 'clsx';
 import { type Article } from '@/lib/feed';
 
 export function dateLabel(value: string | null) {

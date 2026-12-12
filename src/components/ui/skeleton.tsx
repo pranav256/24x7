@@ -1,2 +1,2 @@
-import { cn } from '@/lib/utils';
+import { clsx as cn } from 'clsx';
 export function Skeleton({className,...props}: React.HTMLAttributes<HTMLDivElement>){return <div className={cn('shimmer',className)} {...props}/>;}

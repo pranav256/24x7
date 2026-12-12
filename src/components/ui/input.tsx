@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { clsx as cn } from "clsx";
 import { formFieldBase } from "./_shared";
 
 export interface InputProps

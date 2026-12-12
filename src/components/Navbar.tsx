@@ -1,57 +1,55 @@
 import { BookmarkIcon, HalfMoonIcon, InfoCircleIcon, SunLightIcon } from '@/components/icons';
+import type { Category, Country } from '@/lib/feed';
 import { Button } from '@/components/ui/button';
+import EditionControls from './EditionControls';
 
 type Props = {
   view: 'headlines' | 'saved';
+  country: Country;
+  category: Category;
   savedCount: number;
   theme: 'light' | 'dark';
+  onCountry: (country: Country) => void;
+  onCategory: (category: Category) => void;
   onTheme: () => void;
   onView: (view: 'headlines' | 'saved') => void;
   onDetails: () => void;
 };
-export default function Navbar({ view, savedCount, theme, onTheme, onView, onDetails }: Props) {
+export default function Navbar({
+  view,
+  country,
+  category,
+  savedCount,
+  theme,
+  onCountry,
+  onCategory,
+  onTheme,
+  onView,
+  onDetails,
+}: Props) {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <div className="brand-lockup">
-          <a
-            href={window.location.pathname === '/demo' ? '/demo' : '/'}
-            className="wordmark"
-            aria-label="24×7 home"
-          >
-            24×7<span>.</span>
-          </a>
-          <span className="brand-descriptor">The open news reader</span>
-        </div>
-        <nav className="primary-nav" aria-label="Reader navigation">
+        <a
+          href={window.location.pathname === '/demo' ? '/demo' : '/'}
+          className="brand-lockup"
+          aria-label="24×7 home"
+        >
+          <img className="brand-symbol" src="/icon.svg" alt="" aria-hidden="true" />
+          <span className="wordmark">24<span>×</span>7</span>
+        </a>
+        <nav className="header-actions" aria-label="Reader navigation">
           <Button
+            size="icon"
             variant="ghost"
-            className={view === 'headlines' ? 'nav-active' : ''}
-            aria-current={view === 'headlines' ? 'page' : undefined}
-            onClick={() => onView('headlines')}
-          >
-            Headlines
-          </Button>
-          <Button
-            variant="ghost"
-            className={view === 'saved' ? 'nav-active' : ''}
-            aria-label="Saved reading"
+            aria-label={view === 'saved' ? 'Back to headlines' : 'Saved reading'}
+            title={view === 'saved' ? 'Back to headlines' : 'Saved reading'}
             aria-current={view === 'saved' ? 'page' : undefined}
-            onClick={() => onView('saved')}
+            onClick={() => onView(view === 'saved' ? 'headlines' : 'saved')}
           >
             <BookmarkIcon aria-hidden="true" />
-            Saved stories<span className="saved-count">{savedCount}</span>
+            {savedCount > 0 && <span className="saved-count" aria-hidden="true">{savedCount}</span>}
           </Button>
-        </nav>
-        <div className="header-actions">
-          <a
-            className="api-link"
-            href="https://news-api-live.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Meet the API <span aria-hidden="true">↗</span>
-          </a>
           <Button
             size="icon"
             variant="ghost"
@@ -74,7 +72,15 @@ export default function Navbar({ view, savedCount, theme, onTheme, onView, onDet
               <SunLightIcon aria-hidden="true" />
             )}
           </Button>
-        </div>
+        </nav>
+        {view === 'headlines' && <div className="masthead-controls">
+          <EditionControls
+            country={country}
+            category={category}
+            onCountry={onCountry}
+            onCategory={onCategory}
+          />
+        </div>}
       </div>
     </header>
   );

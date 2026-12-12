@@ -5,7 +5,7 @@ export const MAX_IMPORT_BYTES = 2 * 1024 * 1024
 export type SavedArticle = { article: Article; savedAt: string; read: boolean }
 export type ReaderState = { country: Country; category: Category; theme: 'light' | 'dark' }
 export const storageKeys = { library: 'news-reader:library:v1', preferences: 'news-reader:preferences:v1' }
-export const defaults: ReaderState = { country: 'in', category: 'general', theme: 'light' }
+export const defaults: ReaderState = { country: 'in', category: 'all', theme: 'light' }
 export function preferences(raw: string | null): ReaderState {
   const fallback = { ...defaults, theme: typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' as const : 'light' as const }
   try {
